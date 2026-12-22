@@ -1,3 +1,4 @@
+import {discover, showDistricts} from "./districts.js";
 import defaults from "./defaults.js";
 import {settings} from "./config.js";
 
@@ -13,6 +14,21 @@ const portalUrl = "https://www.arcgis.com";
 const redirect = location.origin + location.pathname;
 byId("origin").textContent = redirect;
 let identity;
+let mode;
+function choose(next) {
+  mode = next;
+  const district = mode === "districts";
+  byId("title").textContent = district ? "Belize district map" : "ArcGIS Assistant";
+  byId("districtInfo").hidden = !district;
+  byId("aiInfo").hidden = district;
+  byId("mapField").hidden = district;
+  byId("item").required = !district;
+  message.textContent = "";
+}
+byId("districts").onclick = () => {
+  choose("districts");
+  dialog.showModal();
+};
 
 function fill({client = "", id = ""}) {
   byId("client").value = client;
@@ -23,7 +39,10 @@ function clearSession() {
   history.replaceState(null, "", redirect);
 }
 launch.onclick = () => {
-  if (live.hidden) return dialog.showModal();
+  if (live.hidden) {
+    choose("assistant");
+    return dialog.showModal();
+  }
   identity?.destroyCredentials();
   clearSession();
   location.replace(redirect);
@@ -82,6 +101,27 @@ async function connect(config, returning) {
       await bounded(manager.getCredential(resource));
     }
     clearSession();
+    if (config.mode === "districts") {
+      hint = "Could not read the Belize boundary service. Check your subscription privileges and network connection.";
+      message.textContent = "Checking Belize district polygons…";
+      const [request, FeatureLayer] = await bounded(window.$arcgis.import([
+        "@arcgis/core/request.js", "@arcgis/core/layers/FeatureLayer.js"
+      ]));
+      const result = await bounded(discover(request, FeatureLayer));
+      if (!result) {
+        hint = "No polygon sublayer matched the six Belize districts. Check the service schema.";
+        throw Error();
+      }
+      hint = "Districts found, but the map could not start. Check WebGL and basemap access.";
+      message.textContent = "Drawing district boundaries…";
+      byId("demo").hidden = true;
+      live.hidden = false;
+      await showDistricts(live, result, bounded);
+      byId("districts").hidden = true;
+      launch.textContent = "Sign out";
+      dialog.close();
+      return;
+    }
     hint = "Could not open this web map. Verify the item type, ID and layer sharing permissions.";
     message.textContent = "Checking web map and feature layers…";
     const webmap = new WebMap({portalItem: {id: config.id}});
@@ -122,6 +162,7 @@ async function connect(config, returning) {
       "List parks in Toledo and Stann Creek."
     ];
     message.textContent = "";
+    byId("districts").hidden = true;
     launch.textContent = "Sign out";
     dialog.close();
   } catch {
@@ -141,7 +182,7 @@ async function connect(config, returning) {
 form.onsubmit = event => {
   event.preventDefault();
   try {
-    const config = settings(byId("client").value, byId("item").value);
+    const config = settings(byId("client").value, byId("item").value, mode);
     connect(config, false);
   } catch (error) {
     message.textContent = error.message;
@@ -154,8 +195,9 @@ if (saved) {
   sessionStorage.removeItem(pending);
   dialog.showModal();
   try {
-    const {client, id} = JSON.parse(saved);
-    const config = settings(client, id);
+    const {client, id, mode: savedMode} = JSON.parse(saved);
+    choose(savedMode || "assistant");
+    const config = settings(client, id, mode);
     fill(config);
     if (new URLSearchParams(location.search).has("error") || location.hash.includes("error="))
       throw Error();

@@ -1,8 +1,19 @@
 # Ask Belize • TBSL
 
-Explore a small Belize dataset in two modes. The illustrated map runs locally with guided keyword search. **ArcGIS AI · Beta** loads Esri’s Maps SDK for JavaScript 5.2, signs in with ArcGIS Online and attaches the Assistant to a real web map. Its agents support navigation, data exploration and help.
+Explore a small Belize dataset in three modes. The illustrated map runs locally with guided keyword search. **ArcGIS AI · Beta** loads Esri’s Maps SDK for JavaScript 5.2, signs in with ArcGIS Online and attaches the Assistant to a real web map. Its agents support navigation, data exploration and help.
 
 The 24 [sample locations](public/belize-demo.csv) are synthetic. Coordinates, categories and counts are for demonstration only. Never use them as an official directory, for navigation or for planning decisions.
+
+## District map
+
+Select **District map** in the header for a standalone ArcGIS Maps SDK for JavaScript 5.2 map. It reads the [Esri Belize boundary service](https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/BLZ_Boundaries_view/FeatureServer) after OAuth sign-in. The endpoint requires subscription access. No CSV or saved web map is required for this mode.
+
+1. Register an ArcGIS Online OAuth client for user authentication, with http://localhost:5173/ as the local redirect and your exact deployed root URL later.
+2. Run npm run dev and open http://localhost:5173/. Select District map, enter the public client ID and sign in with an eligible organization account.
+3. Verify all six polygons, labels, boundary popups, selection highlights and the All districts reset. The layer details link opens the selected sublayer.
+4. For AI questions about these boundaries, add the authorized district layer to your saved ArcGIS Online web map, regenerate embeddings and open **ArcGIS AI** using that map ID. The standalone map does not modify your ArcGIS Online items.
+
+The app checks polygon sublayers at runtime for six records with a string field containing all six district names. This avoids assuming that layer 0 or a field called NAME contains districts. Schema changes, inaccessible features or failed sign-in produce a message. Automated tests simulate this service. Validate the signed-in map before a public demonstration.
 
 ## Setup
 
@@ -26,7 +37,7 @@ Open http://localhost:5173/ . If Python is available as py on Windows, run npm r
 
 ## Vercel
 
-Import this GitHub repository with the default root and Other framework preset. The included vercel.json builds with npm run build and serves dist. Leave both variables unset for manual setup, or set both ARCGIS_CLIENT_ID and ARCGIS_WEBMAP_ID to prefill the form and redeploy. These identifiers are included in public JavaScript. No client secret is required. Use a stable domain registered in ArcGIS Online for the OAuth return.
+Import this GitHub repository with the default root and Other framework preset. The included vercel.json builds with npm run build and serves dist. Leave both variables unset for manual setup, or set ARCGIS_CLIENT_ID for the district map. Optionally set ARCGIS_WEBMAP_ID as well to prefill the Assistant form and redeploy. These identifiers are included in public JavaScript. No client secret is required. Use a stable domain registered in ArcGIS Online for the OAuth return.
 
 ## Demo checks
 
