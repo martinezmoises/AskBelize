@@ -10,11 +10,23 @@ export async function createMap(options) {
   const credit = document.getElementById("credit");
   credit.textContent = result.source.credit;
   credit.href = result.source.url;
+  if (!document.createElement("canvas").getContext("webgl2")) {
+    return vectorMap(options, result.districts);
+  }
+  let timer;
+  const host = document.createElement("div");
+  host.style.cssText = "height:100%;width:100%";
+  options.container.replaceChildren(host);
   try {
-    return await arcgisMap(options, result);
+    return await Promise.race([
+      arcgisMap({...options,container:host}, result),
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Map initialization timed out")),15000)})
+    ]);
   } catch (error) {
     console.warn("ArcGIS renderer:", error?.name, error?.message, error?.stack?.split("\n")[1]);
     return vectorMap(options, result.districts);
+  } finally {
+    clearTimeout(timer);
   }
 }
 
