@@ -1,0 +1,25 @@
+PlaceName,Category,District,Latitude,Longitude,DataStatus
+Corozal demo school,school,Corozal,18.38175,-88.42667,Synthetic example
+Corozal Bay demo health facility,health facility,Corozal,18.30238,-88.35333,Synthetic example
+Orange Walk demo school,school,Orange Walk,18.12460,-88.47333,Synthetic example
+Orange Walk Town demo health facility,health facility,Orange Walk,18.06746,-88.39333,Synthetic example
+Río Bravo demo park,park,Orange Walk,17.88651,-88.91333,Synthetic example
+Crooked Tree demo park,park,Belize,17.65794,-88.50333,Synthetic example
+Ladyville demo school,school,Belize,17.56587,-88.28000,Synthetic example
+Belize City demo health facility,health facility,Belize,17.49603,-88.20667,Synthetic example
+San Pedro demo school,school,Belize,17.92143,-87.82667,Synthetic example
+Hattieville demo health facility,health facility,Belize,17.38175,-88.38000,Synthetic example
+San Ignacio demo school,school,Cayo,17.18492,-89.06333,Synthetic example
+Belmopan demo school,school,Cayo,17.28651,-88.80000,Synthetic example
+Georgeville demo school,school,Cayo,17.21667,-88.93000,Synthetic example
+Belmopan demo health facility,health facility,Cayo,17.21667,-88.73000,Synthetic example
+Mountain Pine Ridge demo park,park,Cayo,16.98810,-88.80000,Synthetic example
+Chiquibul demo park,park,Cayo,16.86429,-89.01333,Synthetic example
+Dangriga demo health facility,health facility,Stann Creek,16.93730,-88.29667,Synthetic example
+Silk Grass demo school,school,Stann Creek,16.86746,-88.47333,Synthetic example
+Cockscomb Basin demo park,park,Stann Creek,16.71825,-88.59333,Synthetic example
+Placencia demo school,school,Stann Creek,16.56270,-88.38000,Synthetic example
+Punta Gorda demo school,school,Toledo,16.21349,-88.81667,Synthetic example
+Punta Gorda demo health facility,health facility,Toledo,16.13730,-88.74333,Synthetic example
+Columbia River demo park,park,Toledo,16.44841,-88.98667,Synthetic example
+Independence area demo school,school,Toledo,16.36905,-88.65000,Synthetic example
