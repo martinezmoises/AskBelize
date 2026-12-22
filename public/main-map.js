@@ -20,8 +20,8 @@ export async function createMap(options) {
 
 async function arcgisMap({container, colors, onPoint, onDistrict}, {districts,source}) {
   const sdk = await loadSDK();
-  const [Map, MapView, FeatureLayer, Graphic, Polygon, GraphicsLayer, Point] =
-    await sdk.import(["Map","views/MapView","layers/FeatureLayer","Graphic",
+  const [FeatureLayer, Graphic, Polygon, GraphicsLayer, Point] =
+    await sdk.import(["layers/FeatureLayer","Graphic",
       "geometry/Polygon","layers/GraphicsLayer","geometry/Point"].map(path=>"@arcgis/core/"+path+".js"));
   const spatialReference = {wkid:3857};
   const features = districts.map(({name,rings}, i) => new Graphic({
@@ -34,16 +34,18 @@ async function arcgisMap({container, colors, onPoint, onDistrict}, {districts,so
   });
   styleLayer({layer,...identify(fields,features)});
   const points = new GraphicsLayer({title:"Sample locations"});
-  const map = new Map({basemap:"topo-vector", layers:[layer,points]});
-  const host = document.createElement("div");
-  host.style.cssText="width:100%;height:100%";
+  const host = document.createElement("arcgis-map");
+  host.setAttribute("basemap","topo-vector");
+  host.setAttribute("center","-88.65,17.15");
+  host.setAttribute("zoom","7");
   container.replaceChildren(host);
-  const view = new MapView({
-    container:host, map, center:[-88.65,17.15], zoom:7, popupEnabled:false,
-    constraints:{snapToZoom:false,rotationEnabled:false}, ui:{components:["attribution"]},
-    padding:{top:65,bottom:55,left:10,right:10}
-  });
-  await view.when();
+  await customElements.whenDefined("arcgis-map");
+  await host.viewOnReady();
+  const view = host.view;
+  view.constraints.snapToZoom = false;
+  view.constraints.rotationEnabled = false;
+  view.padding = {top:65,bottom:55,left:10,right:10};
+  view.map.addMany([layer,points]);
   const layerView = await view.whenLayerView(layer);
   const country = features.slice(1).reduce((e,f)=>e.union(f.geometry.extent),features[0].geometry.extent.clone());
   const credit = document.getElementById("credit");
