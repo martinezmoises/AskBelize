@@ -1,0 +1,67 @@
+import {boundaries} from "./boundaries.js";
+import {styleLayer, identify} from "./districts.js";
+import {loadSDK} from "./sdk.js";
+import defaults from "./defaults.js";
+
+export async function createMap({container, colors, onPoint, onDistrict}) {
+  const [sdk, {districts, source}] = await Promise.all([
+    loadSDK(), boundaries(defaults.districtUrl)
+  ]);
+  const [Map, MapView, FeatureLayer, Graphic, Polygon, GraphicsLayer, Point] =
+    await sdk.import(["Map","views/MapView","layers/FeatureLayer","Graphic",
+      "geometry/Polygon","layers/GraphicsLayer","geometry/Point"].map(path=>"@arcgis/core/"+path+".js"));
+  const spatialReference = {wkid:3857};
+  const features = districts.map(({name,rings}, i) => new Graphic({
+    attributes:{OID:i+1, District:name}, geometry:new Polygon({rings, spatialReference})
+  }));
+  const fields = [{name:"OID",type:"oid"}, {name:"District",type:"string"}];
+  const layer = new FeatureLayer({
+    title:"Belize districts", source:features, fields, geometryType:"polygon",
+    spatialReference, objectIdField:"OID", popupEnabled:false
+  });
+  styleLayer({layer,...identify(fields,features)});
+  const points = new GraphicsLayer({title:"Sample locations"});
+  const map = new Map({basemap:"topo-vector", layers:[layer,points]});
+  const view = new MapView({
+    container, map, center:[-88.65,17.15], zoom:7, popupEnabled:false,
+    constraints:{snapToZoom:false,rotationEnabled:false}, ui:{components:["attribution"]},
+    padding:{top:65,bottom:55,left:10,right:10}
+  });
+  await view.when();
+  const layerView = await view.whenLayerView(layer);
+  const country = features.slice(1).reduce((e,f)=>e.union(f.geometry.extent),features[0].geometry.extent.clone());
+  const credit = document.getElementById("credit");
+  credit.textContent = source.credit;
+  credit.href = source.url;
+  const pick = document.getElementById("pick");
+  let highlight;
+  const go = target => view.goTo(target,{animate:false}).catch(error=>{
+    if (error.name !== "AbortError") console.warn("Map navigation unavailable");
+  });
+  view.on("click",async event=>{
+    const {results} = await view.hitTest(event,{include:[layer,points]});
+    const point = results.find(r=>r.graphic?.layer===points);
+    if (point) return onPoint(point.graphic.attributes.index);
+    const district = results.find(r=>r.graphic?.layer===layer);
+    if (district) onDistrict(district.graphic.attributes.District);
+  });
+  function draw(rows, district, focused) {
+    points.removeAll();
+    const pins = rows.map(d=>new Graphic({
+      geometry:new Point({longitude:d[2]/300-89.2,latitude:18.55-d[3]/315}),
+      attributes:{index:window.data.indexOf(d)},
+      symbol:{type:"simple-marker",size:d===focused?15:10,color:colors[d[0]],outline:{color:"white",width:1.6}}
+    }));
+    points.addMany(pins);
+    highlight?.remove();
+    const feature = features.find(f=>f.attributes.District===district);
+    pick.value = district || "";
+    if (feature) highlight = layerView.highlight(feature.attributes.OID);
+    if (focused) return go({target:pins[rows.indexOf(focused)].geometry,zoom:12});
+    if (feature) return go(feature.geometry.extent.clone().expand(1.17));
+    if (pins.length===1) return go({target:pins[0].geometry,zoom:10});
+    if (pins.length>1 && pins.length<window.data.length) return go(pins);
+    return go(country.clone().expand(1.08));
+  }
+  return {draw,zoom:delta=>go({center:view.center,zoom:view.zoom+delta})};
+}

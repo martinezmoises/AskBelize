@@ -1,5 +1,5 @@
 export const service = "https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/BLZ_Boundaries_view/FeatureServer";
-const names = ["Belize", "Cayo", "Corozal", "Orange Walk", "Stann Creek", "Toledo"];
+export const names = ["Belize", "Cayo", "Corozal", "Orange Walk", "Stann Creek", "Toledo"];
 const palette = ["#168693", "#60a46a", "#da9e33", "#a181ba", "#e07956", "#467cc1"];
 
 function normalize(value) {

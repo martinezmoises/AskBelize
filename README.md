@@ -1,15 +1,19 @@
 # Ask Belize • TBSL
 
-Explore a small Belize dataset in three modes. The illustrated map runs locally with guided keyword search. **ArcGIS AI · Beta** loads Esri’s Maps SDK for JavaScript 5.2, signs in with ArcGIS Online and attaches the Assistant to a real web map. Its agents support navigation, data exploration and help.
+Explore a small Belize dataset in three modes. The default ArcGIS map displays public district polygons with guided keyword search. **ArcGIS AI · Beta** loads Esri’s Maps SDK for JavaScript 5.2, signs in with ArcGIS Online and attaches the Assistant to a real web map. Its agents support navigation, data exploration and help.
 
 The 24 [sample locations](public/belize-demo.csv) are synthetic. Coordinates, categories and counts are for demonstration only. Never use them as an official directory, for navigation or for planning decisions.
 
 ## District map
 
-Select **District map** in the header for a standalone ArcGIS Maps SDK for JavaScript 5.2 map. It reads the [Esri Belize boundary service](https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/BLZ_Boundaries_view/FeatureServer) after OAuth sign-in. The endpoint requires subscription access. No CSV or saved web map is required for this mode.
+The main map opens without sign-in. Click a polygon or use All districts to filter sample places. The [primary public district layer](https://services3.arcgis.com/UIDEa9S9iqq5orpE/ArcGIS/rest/services/Bze_Districts/FeatureServer/0) credits Belize’s Ministry of Natural Resources. A [second public layer](https://services.arcgis.com/LxfKOYkTamDQYlsa/ArcGIS/rest/services/Districts/FeatureServer/0) provides fallback coverage. The active source appears on the map. These datasets may differ from Esri’s subscriber geometry.
+
+To prioritize an authorized public equivalent, set ARCGIS_DISTRICT_URL to an HTTPS FeatureServer sublayer URL ending in a numeric layer ID and rebuild. Use an anonymous, CORS-enabled endpoint with a district name field and all six districts. Never include access tokens. The app checks each source for all six names and groups multipart records. If all sources fail, a retry message appears.
+
+Select **ArcGIS AI → Use subscriber boundaries** for a standalone ArcGIS Maps SDK for JavaScript 5.2 map. It reads the [Esri Belize boundary service](https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/BLZ_Boundaries_view/FeatureServer) after OAuth sign-in. The endpoint requires subscription access. No CSV or saved web map is required for this mode.
 
 1. Register an ArcGIS Online OAuth client for user authentication, with http://localhost:5173/ as the local redirect and your exact deployed root URL later.
-2. Run npm run dev and open http://localhost:5173/. Select District map, enter the public client ID and sign in with an eligible organization account.
+2. Run npm run dev and open http://localhost:5173/. Select ArcGIS AI → Use subscriber boundaries, enter the public client ID and sign in with an eligible organization account.
 3. Verify all six polygons, labels, boundary popups, selection highlights and the All districts reset. The layer details link opens the selected sublayer.
 4. For AI questions about these boundaries, add the authorized district layer to your saved ArcGIS Online web map, regenerate embeddings and open **ArcGIS AI** using that map ID. The standalone map does not modify your ArcGIS Online items.
 
@@ -33,7 +37,7 @@ npm test
 npm run dev
 ```
 
-Open http://localhost:5173/ . If Python is available as py on Windows, run npm run build followed by py -m http.server 5173 --bind 127.0.0.1 --directory dist instead. The SDK loads from Esri only for AI mode. Use a browser with WebGL enabled.
+Open http://localhost:5173/ . If Python is available as py on Windows, run npm run build followed by py -m http.server 5173 --bind 127.0.0.1 --directory dist instead. The map needs network access to the ArcGIS SDK and services. Use a browser with WebGL enabled.
 
 ## Vercel
 

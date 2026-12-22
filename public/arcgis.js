@@ -1,3 +1,4 @@
+import {loadSDK} from "./sdk.js";
 import {discover, showDistricts} from "./districts.js";
 import defaults from "./defaults.js";
 import {settings} from "./config.js";
@@ -18,6 +19,7 @@ let mode;
 function choose(next) {
   mode = next;
   const district = mode === "districts";
+  byId("districts").hidden = district;
   byId("title").textContent = district ? "Belize district map" : "ArcGIS Assistant";
   byId("districtInfo").hidden = !district;
   byId("aiInfo").hidden = district;
@@ -60,16 +62,7 @@ async function bounded(work) {
 }
 
 async function sdk() {
-  if (!window.$arcgis) {
-    await new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.type = "module";
-      script.src = "https://js.arcgis.com/5.2/";
-      script.onload = resolve;
-      script.onerror = reject;
-      document.head.append(script);
-    });
-  }
+  await loadSDK();
   return window.$arcgis.import([
     "@arcgis/core/identity/IdentityManager.js",
     "@arcgis/core/identity/OAuthInfo.js",
@@ -118,7 +111,8 @@ async function connect(config, returning) {
       live.hidden = false;
       await showDistricts(live, result, bounded);
       byId("districts").hidden = true;
-      launch.textContent = "Sign out";
+      byId("pick").hidden = true;
+    launch.textContent = "Sign out";
       dialog.close();
       return;
     }
@@ -163,6 +157,7 @@ async function connect(config, returning) {
     ];
     message.textContent = "";
     byId("districts").hidden = true;
+    byId("pick").hidden = true;
     launch.textContent = "Sign out";
     dialog.close();
   } catch {
@@ -207,3 +202,4 @@ if (saved) {
     message.textContent = "Sign-in cancelled or expired. Try again when ready.";
   }
 }
+if (saved && live.hidden && window.dispatchEvent) window.dispatchEvent(new Event("resume-map"));
