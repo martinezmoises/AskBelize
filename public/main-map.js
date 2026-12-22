@@ -3,10 +3,23 @@ import {styleLayer, identify} from "./districts.js";
 import {loadSDK} from "./sdk.js";
 import defaults from "./defaults.js";
 
-export async function createMap({container, colors, onPoint, onDistrict}) {
-  const [sdk, {districts, source}] = await Promise.all([
-    loadSDK(), boundaries(defaults.districtUrl)
-  ]);
+import {vectorMap} from "./vector.js";
+
+export async function createMap(options) {
+  const result = await boundaries(defaults.districtUrl);
+  const credit = document.getElementById("credit");
+  credit.textContent = result.source.credit;
+  credit.href = result.source.url;
+  try {
+    return await arcgisMap(options, result);
+  } catch (error) {
+    console.warn("ArcGIS renderer:", error?.name, error?.message, error?.stack?.split("\n")[1]);
+    return vectorMap(options, result.districts);
+  }
+}
+
+async function arcgisMap({container, colors, onPoint, onDistrict}, {districts,source}) {
+  const sdk = await loadSDK();
   const [Map, MapView, FeatureLayer, Graphic, Polygon, GraphicsLayer, Point] =
     await sdk.import(["Map","views/MapView","layers/FeatureLayer","Graphic",
       "geometry/Polygon","layers/GraphicsLayer","geometry/Point"].map(path=>"@arcgis/core/"+path+".js"));
@@ -22,8 +35,11 @@ export async function createMap({container, colors, onPoint, onDistrict}) {
   styleLayer({layer,...identify(fields,features)});
   const points = new GraphicsLayer({title:"Sample locations"});
   const map = new Map({basemap:"topo-vector", layers:[layer,points]});
+  const host = document.createElement("div");
+  host.style.cssText="width:100%;height:100%";
+  container.replaceChildren(host);
   const view = new MapView({
-    container, map, center:[-88.65,17.15], zoom:7, popupEnabled:false,
+    container:host, map, center:[-88.65,17.15], zoom:7, popupEnabled:false,
     constraints:{snapToZoom:false,rotationEnabled:false}, ui:{components:["attribution"]},
     padding:{top:65,bottom:55,left:10,right:10}
   });
